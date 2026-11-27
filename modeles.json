@@ -1,0 +1,28 @@
+[
+  {
+    "nom": "Noël",
+    "dossier": "noel",
+    "parDefaut": true,
+    "overlay": { "couleurCode": "#ffffff", "ombre": true },
+    "panel": { "couleurCode": "#d30000" }
+  },
+  {
+    "nom": "Défaut",
+    "dossier": "defaut",
+    "overlay": { "couleurCode": "#ffffff", "ombre": true },
+    "panel": { "couleurCode": "#ffffff" }
+  },
+  {
+    "nom": "Black Friday",
+    "dossier": "black-friday",
+    "overlay": {
+      "couleurCode": "#2c2c2c",
+      "ombre": false,
+      "cadrageGif": { "x": 296, "y": 250, "largeur": 1200, "hauteur": 504 }
+    },
+    "panel": {
+      "couleurCode": "#ffffff",
+      "zoneCode": { "centreX": 350, "centreY": 950, "hauteurLettres": 75, "largeurMax": 600 }
+    }
+  }
+]
