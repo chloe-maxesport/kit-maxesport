@@ -1,7 +1,7 @@
 # Kit influenceur Maxesport
 
 Outil web qui génère, pour chaque code influenceur, le **panel Twitch** (`CODE_PANEL.png`) et l'**overlay animé** (`CODE_OVERLAY.webm` transparent, ou GIF).
-À ouvrir dans **Chrome ou Edge** sur ordinateur. La police Acumin Pro Condensed Ultra Black Italic doit être activée (Adobe Fonts).
+À ouvrir dans **Chrome ou Edge** sur ordinateur. La police du code (Acumin Pro Condensed Ultra Black Italic) est intégrée à l'outil : rien à installer.
 
 ---
 
