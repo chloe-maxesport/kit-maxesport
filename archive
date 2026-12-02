@@ -6,3 +6,8 @@
       "ombre": false,
       "cadrageGif": { "x": 296, "y": 250, "largeur": 1200, "hauteur": 504 }
     },
+    "panel": {
+          "couleurCode": "#ffffff",
+          "zoneCode": { "centreX": 350, "centreY": 950, "hauteurLettres": 75, "largeurMax": 600 }
+        }
+}
