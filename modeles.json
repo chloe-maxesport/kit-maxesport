@@ -12,10 +12,5 @@
     "overlay": { "couleurCode": "#ffffff", "ombre": true },
     "panel": { "couleurCode": "#ffffff" }
   },
-  {
-    "panel": {
-      "couleurCode": "#ffffff",
-      "zoneCode": { "centreX": 350, "centreY": 950, "hauteurLettres": 75, "largeurMax": 600 }
-    }
   }
 ]
