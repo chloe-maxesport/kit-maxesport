@@ -309,7 +309,7 @@ const PlateDecoder = (() => {
     const { frames: list, width, height } = demux(buf);
     const W = width, H = height;
     const outC = [], outA = []; let err = null;
-    const cfg = { codec: 'vp09.00.40.08', codedWidth: W, codedHeight: H };
+    const cfg = { codec: 'vp09.00.40.08', codedWidth: W, codedHeight: H, hardwareAcceleration: 'prefer-software' };
     const dc = new VideoDecoder({ output: f => outC.push(f), error: e => err = e });
     const da = new VideoDecoder({ output: f => outA.push(f), error: e => err = e });
     dc.configure(cfg); da.configure(cfg);
@@ -550,7 +550,8 @@ const FastOverlay = (() => {
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d');
     let err = null; const decOut = [], encOut = [], encIdx = [];
     const dec = new VideoDecoder({ output: f => decOut.push(f), error: e => err = e });
-    dec.configure({ codec: 'vp09.00.40.08', codedWidth: W, codedHeight: H });
+    const DCFG = { codec: 'vp09.00.40.08', codedWidth: W, codedHeight: H, hardwareAcceleration: 'prefer-software' };
+    dec.configure(DCFG);
     const enc = new VideoEncoder({ output: ch => { const d = new Uint8Array(ch.byteLength); ch.copyTo(d); encOut.push({ data: d, key: ch.type === 'key' }); }, error: e => err = e });
     enc.configure({ codec: 'vp09.00.10.08', width: W, height: H, bitrate: 6e6, framerate: 30, latencyMode: 'quality', bitrateMode: 'variable' });
     const out = new Array(N);
@@ -560,21 +561,32 @@ const FastOverlay = (() => {
         const a = keys[g], b = keys[g + 1];
         let any = false; for (let i = a; i < b; i++) if (CodeLayer.has(i)) { any = true; break; }
         if (!any) { for (let i = a; i < b; i++) out[i] = { key: frames[i].key, data: frames[i].data }; progress(b / N); continue; }
+        // On envoie tout le groupe au décodeur sans jamais vider le décodeur au milieu (certains
+        // décodeurs matériels gardent plusieurs images avant d'en rendre une), et on traite les
+        // images au fur et à mesure qu'elles sortent. Le décodeur n'est vidé qu'en fin de groupe.
+        let next = a;
+        const handle = async () => {
+          while (decOut.length) {
+            const i = next++, f = decOut.shift();
+            cx.drawImage(f, 0, 0, W, H); f.close();
+            if (CodeLayer.has(i)) CodeLayer.draw(cx, i, code, font);
+            const vf = new VideoFrame(cv, { timestamp: Math.round(i * DT), duration: Math.round(DT), alpha: 'discard' });
+            enc.encode(vf, { keyFrame: i === a }); vf.close(); encIdx.push(i);
+            while (enc.encodeQueueSize > 3) await new Promise(r => setTimeout(r, 2));
+            if (i % 3 === 0) { progress((i + 1) / N); await wait(); }
+          }
+        };
+        if (dec.state !== 'configured') dec.configure(DCFG);
         for (let i = a; i < b; i++) {
           if (signal && signal.aborted) throw new DOMException('Annulé', 'AbortError');
           if (err) throw err;
           dec.decode(new EncodedVideoChunk({ type: i === a ? 'key' : 'delta', timestamp: Math.round(i * DT), data: frames[i].data }));
-          let guard = 0;
-          while (!decOut.length && !err) { if (guard++ > 50) await dec.flush(); else await new Promise(r => setTimeout(r, 1)); if (guard > 5000) throw new Error('décodage bloqué'); }
-          if (err) throw err;
-          const f = decOut.shift();
-          cx.drawImage(f, 0, 0, W, H); f.close();
-          if (CodeLayer.has(i)) CodeLayer.draw(cx, i, code, font);
-          const vf = new VideoFrame(cv, { timestamp: Math.round(i * DT), duration: Math.round(DT), alpha: 'discard' });
-          enc.encode(vf, { keyFrame: i === a }); vf.close(); encIdx.push(i);
-          while (enc.encodeQueueSize > 3) await new Promise(r => setTimeout(r, 2));
-          if (i % 3 === 0) { progress((i + 1) / N); await wait(); }
+          while (dec.decodeQueueSize > 4 && !err) await new Promise(r => setTimeout(r, 1));
+          await handle();
         }
+        await dec.flush(); if (err) throw err;
+        await handle();
+        if (next !== b) throw new Error('images manquantes au décodage (' + (next - a) + '/' + (b - a) + ')');
       }
       await enc.flush(); if (err) throw err;
       encOut.forEach((c, k) => { out[encIdx[k]] = c; });
