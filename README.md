@@ -12,9 +12,13 @@ Outil web qui génère, pour chaque code influenceur, le **panel Twitch** (`CODE
 3. **Settings › Pages** : dans *Branch*, choisis `main` et `/ (root)`, puis **Save**.
 4. Après une minute environ, le lien s'affiche en haut de la page Pages, du type `https://ton-compte.github.io/kit-maxesport/`. C'est ce lien que tu envoies au pôle marketing.
 
+## Mettre à jour un site déjà en ligne
+
+Remplace simplement les fichiers dans le dépôt (**Add file › Upload files** écrase les fichiers du même nom), et supprime les dossiers des modèles retirés. Le site est à jour en une minute environ (recharge la page avec Cmd + Maj + R si besoin).
+
 ## Ajouter un temps fort
 
-1. Prépare un dossier au nom simple, sans espace ni accent (ex. `saint-valentin`), contenant **exactement** :
+1. Prépare un dossier au nom simple, sans espace ni accent (ex. `saint-valentin`), contenant :
    - `overlay.webm` : le rendu After Effects **sans code**, en WebM transparent ;
    - `panel.png` : le panel vierge ;
    - `banniere.webp` (ou `.png` / `.jpg`) : la bannière du temps fort, affichée pour choisir le modèle (format long 2560 × 640 conseillé).
@@ -33,7 +37,7 @@ Outil web qui génère, pour chaque code influenceur, le **panel Twitch** (`CODE
 ```
 
 4. Mets `"parDefaut": true` sur le modèle qui doit s'ouvrir en premier (et retire-le des autres).
-5. **Commit changes**. Le site est à jour en une minute environ (recharge la page avec Cmd + Maj + R si besoin).
+5. **Commit changes**.
 
 ## Retirer un temps fort
 
