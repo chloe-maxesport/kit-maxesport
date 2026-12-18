@@ -9,7 +9,8 @@
   {
     "nom": "Soldes d'hiver",
     "dossier": "soldes-hiver",
-    "overlay": { "couleurCode": "#000000", "ombre": true }
+    "overlay": { "couleurCode": "#000000", "ombre": true },
+    "panel": { "couleurCode": "#ffffff" }
   },
   {
     "nom": "Défaut",
